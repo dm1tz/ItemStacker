@@ -1,5 +1,17 @@
 # Changelog
 
+## [1.0.0](https://github.com/dm1tz/ItemStacker/compare/0.9.0...1.0.0) (2026-11-29)
+
+
+### ⚠ BREAKING CHANGES
+
+* .NET 11
+
+### Features
+
+* .NET 11 ([db632e1](https://github.com/dm1tz/ItemStacker/commit/db632e1443c6736a9b093ef88398f3e15571dfb1))
+* **ci:** switch to latest ASF release ([d800ed2](https://github.com/dm1tz/ItemStacker/commit/d800ed2f2b1d01ee2e36fe9659e702261de583cd))
+
 ## [0.9.0](https://github.com/dm1tz/ItemStacker/compare/0.8.2...0.9.0) (2026-09-20)
 
 
