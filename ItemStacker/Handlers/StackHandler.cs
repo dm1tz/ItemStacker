@@ -47,7 +47,7 @@ internal static class StackHandler {
 	internal static async Task<string> StackInventory(Bot bot, uint appID, ulong contextID, Func<Asset, bool>? filterFunction = null) {
 		ArgumentNullException.ThrowIfNull(bot);
 
-		InventoryHandler? inventoryHandler = bot.GetHandler<InventoryHandler>();
+		InventoryHandler? inventoryHandler = bot.GetRequiredHandler<InventoryHandler>();
 
 		if (inventoryHandler == null) {
 			throw new InvalidOperationException(nameof(inventoryHandler));
@@ -124,7 +124,7 @@ internal static class StackHandler {
 	internal static async Task<string> UnstackInventory(Bot bot, uint appID, ulong contextID, Func<Asset, bool>? filterFunction = null) {
 		ArgumentNullException.ThrowIfNull(bot);
 
-		InventoryHandler? inventoryHandler = bot.GetHandler<InventoryHandler>();
+		InventoryHandler? inventoryHandler = bot.GetRequiredHandler<InventoryHandler>();
 
 		if (inventoryHandler == null) {
 			throw new InvalidOperationException(nameof(inventoryHandler));

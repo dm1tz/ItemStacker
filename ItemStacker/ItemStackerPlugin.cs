@@ -10,22 +10,23 @@ using System.ComponentModel;
 using System.Composition;
 using System.Text.Json.Serialization;
 using System.Text.Json;
+using System.Threading;
 using System.Threading.Tasks;
 using System;
 
 namespace ItemStacker;
 
 [Export(typeof(IPlugin))]
-internal sealed class ItemStackerPlugin : IASF, IBotCommand2, IBotSteamClient, IGitHubPluginUpdates {
+internal sealed class ItemStackerPlugin : IASF, IBotCommand, IBotSteamClient, IGitHubPluginUpdates {
 	public string Name => nameof(ItemStackerPlugin);
 	public string RepositoryName => "dm1tz/ItemStacker";
 	public Version Version => typeof(ItemStackerPlugin).Assembly.GetName().Version ?? throw new InvalidOperationException(nameof(Version));
 
 	internal static ItemStackerConfig? Config { get; private set; }
 
-	public Task OnLoaded() => Task.CompletedTask;
+	public Task OnLoaded(CancellationToken cancellationToken = default) => Task.CompletedTask;
 
-	public Task OnASFInit(IReadOnlyDictionary<string, JsonElement>? additionalConfigProperties = null) {
+	public Task OnASFInit(IReadOnlyDictionary<string, JsonElement>? additionalConfigProperties = null, CancellationToken cancellationToken = default) {
 		if (additionalConfigProperties == null) {
 			return Task.CompletedTask;
 		}
@@ -49,17 +50,17 @@ internal sealed class ItemStackerPlugin : IASF, IBotCommand2, IBotSteamClient, I
 		return Task.CompletedTask;
 	}
 
-	public Task OnBotSteamCallbacksInit(Bot bot, CallbackManager callbackManager) {
+	public Task OnBotSteamCallbacksInit(Bot bot, CallbackManager callbackManager, CancellationToken cancellationToken = default) {
 		ArgumentNullException.ThrowIfNull(bot);
 		ArgumentNullException.ThrowIfNull(callbackManager);
 
 		return Task.CompletedTask;
 	}
 
-	public Task<IReadOnlyCollection<ClientMsgHandler>?> OnBotSteamHandlersInit(Bot bot) {
+	public Task<IReadOnlyCollection<ClientMsgHandler>?> OnBotSteamHandlersInit(Bot bot, CancellationToken cancellationToken = default) {
 		ArgumentNullException.ThrowIfNull(bot);
 
-		SteamUnifiedMessages? steamUnifiedMessages = bot.GetHandler<SteamUnifiedMessages>();
+		SteamUnifiedMessages? steamUnifiedMessages = bot.GetRequiredHandler<SteamUnifiedMessages>();
 
 		if (steamUnifiedMessages == null) {
 			throw new InvalidOperationException(nameof(steamUnifiedMessages));
@@ -69,11 +70,11 @@ internal sealed class ItemStackerPlugin : IASF, IBotCommand2, IBotSteamClient, I
 				new InventoryHandler(bot.ArchiLogger, steamUnifiedMessages) });
 	}
 
-	public async Task<string?> OnBotCommand(Bot bot, EAccess access, string message, string[] args, ulong steamID = 0) {
+	public async Task<string?> OnBotCommand(Bot bot, EBotUserAccess access, string message, string[] args, ulong steamID = 0, CancellationToken cancellationToken = default) {
 		ArgumentNullException.ThrowIfNull(bot);
 
 		if (!Enum.IsDefined(access)) {
-			throw new InvalidEnumArgumentException(nameof(access), (int) access, typeof(EAccess));
+			throw new InvalidEnumArgumentException(nameof(access), (int) access, typeof(EBotUserAccess));
 		}
 
 		ArgumentException.ThrowIfNullOrEmpty(message);
@@ -86,6 +87,6 @@ internal sealed class ItemStackerPlugin : IASF, IBotCommand2, IBotSteamClient, I
 			throw new ArgumentOutOfRangeException(nameof(steamID));
 		}
 
-		return await Commands.OnBotCommand(bot, access, message, args, steamID).ConfigureAwait(false);
+		return await Commands.OnBotCommand(bot, access, message, args, steamID, cancellationToken).ConfigureAwait(false);
 	}
 }

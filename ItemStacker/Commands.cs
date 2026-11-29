@@ -9,6 +9,7 @@ using System.Collections.Generic;
 using System.ComponentModel;
 using System.Globalization;
 using System.Linq;
+using System.Threading;
 using System.Threading.Tasks;
 using System;
 using ArchiSteamFarm.Steam.Data;
@@ -16,7 +17,7 @@ using ArchiSteamFarm.Steam.Data;
 namespace ItemStacker;
 
 internal static class Commands {
-	internal static async Task<string?> OnBotCommand(Bot bot, EAccess access, string message, string[] args, ulong steamID = 0) {
+	internal static async Task<string?> OnBotCommand(Bot bot, EBotUserAccess access, string message, string[] args, ulong steamID = 0, CancellationToken cancellationToken = default) {
 		switch (args[0].ToUpperInvariant()) {
 			case "STACKINVENTORY" or "STI" when args.Length > 3:
 				return await ResponseStackInventory(access, args[1], args[2], Utilities.GetArgsAsText(message, 3), steamID).ConfigureAwait(false);
@@ -76,11 +77,11 @@ internal static class Commands {
 
 		return assetRarities;
 	}
-	private static async Task<string?> ResponseStackInventory(EAccess access, Bot bot, string targetAppID, string targetContextID) {
+	private static async Task<string?> ResponseStackInventory(EBotUserAccess access, Bot bot, string targetAppID, string targetContextID) {
 		ArgumentException.ThrowIfNullOrEmpty(targetAppID);
 		ArgumentException.ThrowIfNullOrEmpty(targetContextID);
 
-		if (access < EAccess.Master) {
+		if (access < EBotUserAccess.Master) {
 			return null;
 		}
 
@@ -101,7 +102,7 @@ internal static class Commands {
 		return bot.Commands.FormatBotResponse(result);
 	}
 
-	private static async Task<string?> ResponseStackInventory(EAccess access, string botNames, string appID, string contextID, ulong steamID = 0) {
+	private static async Task<string?> ResponseStackInventory(EBotUserAccess access, string botNames, string appID, string contextID, ulong steamID = 0) {
 		ArgumentException.ThrowIfNullOrEmpty(botNames);
 		ArgumentException.ThrowIfNullOrEmpty(appID);
 		ArgumentException.ThrowIfNullOrEmpty(contextID);
@@ -113,7 +114,7 @@ internal static class Commands {
 		HashSet<Bot>? bots = Bot.GetBots(botNames);
 
 		if ((bots == null) || (bots.Count == 0)) {
-			return access >= EAccess.Master ? Interaction.Commands.FormatStaticResponse(string.Format(CultureInfo.CurrentCulture, Strings.BotNotFound, botNames)) : null;
+			return access >= EBotUserAccess.Master ? Interaction.Commands.FormatStaticResponse(string.Format(CultureInfo.CurrentCulture, Strings.BotNotFound, botNames)) : null;
 		}
 
 		IList<string?> results = await Utilities.InParallel(bots.Select(bot => Task.Run(() => ResponseStackInventory(Interaction.Commands.GetProxyAccess(bot, access, steamID), bot, appID, contextID)))).ConfigureAwait(false);
@@ -123,11 +124,11 @@ internal static class Commands {
 		return responses.Count > 0 ? string.Join(Environment.NewLine, responses) : null;
 	}
 
-	private static async Task<string?> ResponseStackInventoryByAssetRarity(EAccess access, Bot bot, string targetAppID, string targetContextID, string assetRaritiesText) {
+	private static async Task<string?> ResponseStackInventoryByAssetRarity(EBotUserAccess access, Bot bot, string targetAppID, string targetContextID, string assetRaritiesText) {
 		ArgumentException.ThrowIfNullOrEmpty(targetAppID);
 		ArgumentException.ThrowIfNullOrEmpty(targetContextID);
 
-		if (access < EAccess.Master) {
+		if (access < EBotUserAccess.Master) {
 			return null;
 		}
 
@@ -154,7 +155,7 @@ internal static class Commands {
 		return bot.Commands.FormatBotResponse(result);
 	}
 
-	private static async Task<string?> ResponseStackInventoryByAssetRarity(EAccess access, string botNames, string appID, string contextID, string assetRaritiesText, ulong steamID = 0) {
+	private static async Task<string?> ResponseStackInventoryByAssetRarity(EBotUserAccess access, string botNames, string appID, string contextID, string assetRaritiesText, ulong steamID = 0) {
 		ArgumentException.ThrowIfNullOrEmpty(botNames);
 		ArgumentException.ThrowIfNullOrEmpty(appID);
 		ArgumentException.ThrowIfNullOrEmpty(contextID);
@@ -167,7 +168,7 @@ internal static class Commands {
 		HashSet<Bot>? bots = Bot.GetBots(botNames);
 
 		if ((bots == null) || (bots.Count == 0)) {
-			return access >= EAccess.Master ? Interaction.Commands.FormatStaticResponse(string.Format(CultureInfo.CurrentCulture, Strings.BotNotFound, botNames)) : null;
+			return access >= EBotUserAccess.Master ? Interaction.Commands.FormatStaticResponse(string.Format(CultureInfo.CurrentCulture, Strings.BotNotFound, botNames)) : null;
 		}
 
 		IList<string?> results = await Utilities.InParallel(bots.Select(bot => Task.Run(() => ResponseStackInventoryByAssetRarity(Interaction.Commands.GetProxyAccess(bot, access, steamID), bot, appID, contextID, assetRaritiesText)))).ConfigureAwait(false);
@@ -177,12 +178,12 @@ internal static class Commands {
 		return responses.Count > 0 ? string.Join(Environment.NewLine, responses) : null;
 	}
 
-	private static async Task<string?> ResponseStackItem(EAccess access, Bot bot, string targetAppID, string targetContextID, string targetClassIDs) {
+	private static async Task<string?> ResponseStackItem(EBotUserAccess access, Bot bot, string targetAppID, string targetContextID, string targetClassIDs) {
 		ArgumentException.ThrowIfNullOrEmpty(targetAppID);
 		ArgumentException.ThrowIfNullOrEmpty(targetContextID);
 		ArgumentException.ThrowIfNullOrEmpty(targetClassIDs);
 
-		if (access < EAccess.Master) {
+		if (access < EBotUserAccess.Master) {
 			return null;
 		}
 
@@ -219,7 +220,7 @@ internal static class Commands {
 		return bot.Commands.FormatBotResponse(result);
 	}
 
-	private static async Task<string?> ResponseStackItem(EAccess access, string botNames, string appID, string contextID, string itemIDs, ulong steamID = 0) {
+	private static async Task<string?> ResponseStackItem(EBotUserAccess access, string botNames, string appID, string contextID, string itemIDs, ulong steamID = 0) {
 		ArgumentException.ThrowIfNullOrEmpty(botNames);
 		ArgumentException.ThrowIfNullOrEmpty(appID);
 		ArgumentException.ThrowIfNullOrEmpty(contextID);
@@ -232,7 +233,7 @@ internal static class Commands {
 		HashSet<Bot>? bots = Bot.GetBots(botNames);
 
 		if ((bots == null) || (bots.Count == 0)) {
-			return access >= EAccess.Master ? Interaction.Commands.FormatStaticResponse(string.Format(CultureInfo.CurrentCulture, Strings.BotNotFound, botNames)) : null;
+			return access >= EBotUserAccess.Master ? Interaction.Commands.FormatStaticResponse(string.Format(CultureInfo.CurrentCulture, Strings.BotNotFound, botNames)) : null;
 		}
 
 		IList<string?> results = await Utilities.InParallel(bots.Select(bot => Task.Run(() => ResponseStackItem(Interaction.Commands.GetProxyAccess(bot, access, steamID), bot, appID, contextID, itemIDs)))).ConfigureAwait(false);
@@ -242,12 +243,12 @@ internal static class Commands {
 		return responses.Count > 0 ? string.Join(Environment.NewLine, responses) : null;
 	}
 
-	private static async Task<string?> ResponseStackItemByAssetName(EAccess access, Bot bot, string targetAppID, string targetContextID, string targetAssetNames) {
+	private static async Task<string?> ResponseStackItemByAssetName(EBotUserAccess access, Bot bot, string targetAppID, string targetContextID, string targetAssetNames) {
 		ArgumentException.ThrowIfNullOrEmpty(targetAppID);
 		ArgumentException.ThrowIfNullOrEmpty(targetContextID);
 		ArgumentException.ThrowIfNullOrEmpty(targetAssetNames);
 
-		if (access < EAccess.Master) {
+		if (access < EBotUserAccess.Master) {
 			return null;
 		}
 
@@ -274,7 +275,7 @@ internal static class Commands {
 		return bot.Commands.FormatBotResponse(result);
 	}
 
-	private static async Task<string?> ResponseStackItemByAssetName(EAccess access, string botNames, string appID, string contextID, string assetNames, ulong steamID = 0) {
+	private static async Task<string?> ResponseStackItemByAssetName(EBotUserAccess access, string botNames, string appID, string contextID, string assetNames, ulong steamID = 0) {
 		ArgumentException.ThrowIfNullOrEmpty(botNames);
 		ArgumentException.ThrowIfNullOrEmpty(appID);
 		ArgumentException.ThrowIfNullOrEmpty(contextID);
@@ -287,7 +288,7 @@ internal static class Commands {
 		HashSet<Bot>? bots = Bot.GetBots(botNames);
 
 		if ((bots == null) || (bots.Count == 0)) {
-			return access >= EAccess.Master ? Interaction.Commands.FormatStaticResponse(string.Format(CultureInfo.CurrentCulture, Strings.BotNotFound, botNames)) : null;
+			return access >= EBotUserAccess.Master ? Interaction.Commands.FormatStaticResponse(string.Format(CultureInfo.CurrentCulture, Strings.BotNotFound, botNames)) : null;
 		}
 
 		IList<string?> results = await Utilities.InParallel(bots.Select(bot => Task.Run(() => ResponseStackItemByAssetName(Interaction.Commands.GetProxyAccess(bot, access, steamID), bot, appID, contextID, assetNames)))).ConfigureAwait(false);
@@ -296,11 +297,11 @@ internal static class Commands {
 
 		return responses.Count > 0 ? string.Join(Environment.NewLine, responses) : null;
 	}
-	private static async Task<string?> ResponseUnstackInventory(EAccess access, Bot bot, string targetAppID, string targetContextID) {
+	private static async Task<string?> ResponseUnstackInventory(EBotUserAccess access, Bot bot, string targetAppID, string targetContextID) {
 		ArgumentException.ThrowIfNullOrEmpty(targetAppID);
 		ArgumentException.ThrowIfNullOrEmpty(targetContextID);
 
-		if (access < EAccess.Master) {
+		if (access < EBotUserAccess.Master) {
 			return null;
 		}
 
@@ -321,7 +322,7 @@ internal static class Commands {
 		return bot.Commands.FormatBotResponse(result);
 	}
 
-	private static async Task<string?> ResponseUnstackInventory(EAccess access, string botNames, string appID, string contextID, ulong steamID = 0) {
+	private static async Task<string?> ResponseUnstackInventory(EBotUserAccess access, string botNames, string appID, string contextID, ulong steamID = 0) {
 		ArgumentException.ThrowIfNullOrEmpty(botNames);
 		ArgumentException.ThrowIfNullOrEmpty(appID);
 		ArgumentException.ThrowIfNullOrEmpty(contextID);
@@ -333,7 +334,7 @@ internal static class Commands {
 		HashSet<Bot>? bots = Bot.GetBots(botNames);
 
 		if ((bots == null) || (bots.Count == 0)) {
-			return access >= EAccess.Master ? Interaction.Commands.FormatStaticResponse(string.Format(CultureInfo.CurrentCulture, Strings.BotNotFound, botNames)) : null;
+			return access >= EBotUserAccess.Master ? Interaction.Commands.FormatStaticResponse(string.Format(CultureInfo.CurrentCulture, Strings.BotNotFound, botNames)) : null;
 		}
 
 		IList<string?> results = await Utilities.InParallel(bots.Select(bot => Task.Run(() => ResponseUnstackInventory(Interaction.Commands.GetProxyAccess(bot, access, steamID), bot, appID, contextID)))).ConfigureAwait(false);
@@ -343,11 +344,11 @@ internal static class Commands {
 		return responses.Count > 0 ? string.Join(Environment.NewLine, responses) : null;
 	}
 
-	private static async Task<string?> ResponseUnstackInventoryByAssetRarity(EAccess access, Bot bot, string targetAppID, string targetContextID, string assetRaritiesText) {
+	private static async Task<string?> ResponseUnstackInventoryByAssetRarity(EBotUserAccess access, Bot bot, string targetAppID, string targetContextID, string assetRaritiesText) {
 		ArgumentException.ThrowIfNullOrEmpty(targetAppID);
 		ArgumentException.ThrowIfNullOrEmpty(targetContextID);
 
-		if (access < EAccess.Master) {
+		if (access < EBotUserAccess.Master) {
 			return null;
 		}
 
@@ -374,7 +375,7 @@ internal static class Commands {
 		return bot.Commands.FormatBotResponse(result);
 	}
 
-	private static async Task<string?> ResponseUnstackInventoryByAssetRarity(EAccess access, string botNames, string appID, string contextID, string assetRaritiesText, ulong steamID = 0) {
+	private static async Task<string?> ResponseUnstackInventoryByAssetRarity(EBotUserAccess access, string botNames, string appID, string contextID, string assetRaritiesText, ulong steamID = 0) {
 		ArgumentException.ThrowIfNullOrEmpty(botNames);
 		ArgumentException.ThrowIfNullOrEmpty(appID);
 		ArgumentException.ThrowIfNullOrEmpty(contextID);
@@ -387,7 +388,7 @@ internal static class Commands {
 		HashSet<Bot>? bots = Bot.GetBots(botNames);
 
 		if ((bots == null) || (bots.Count == 0)) {
-			return access >= EAccess.Master ? Interaction.Commands.FormatStaticResponse(string.Format(CultureInfo.CurrentCulture, Strings.BotNotFound, botNames)) : null;
+			return access >= EBotUserAccess.Master ? Interaction.Commands.FormatStaticResponse(string.Format(CultureInfo.CurrentCulture, Strings.BotNotFound, botNames)) : null;
 		}
 
 		IList<string?> results = await Utilities.InParallel(bots.Select(bot => Task.Run(() => ResponseUnstackInventoryByAssetRarity(Interaction.Commands.GetProxyAccess(bot, access, steamID), bot, appID, contextID, assetRaritiesText)))).ConfigureAwait(false);
@@ -398,12 +399,12 @@ internal static class Commands {
 	}
 
 
-	private static async Task<string?> ResponseUnstackItem(EAccess access, Bot bot, string targetAppID, string targetContextID, string targetClassIDs) {
+	private static async Task<string?> ResponseUnstackItem(EBotUserAccess access, Bot bot, string targetAppID, string targetContextID, string targetClassIDs) {
 		ArgumentException.ThrowIfNullOrEmpty(targetAppID);
 		ArgumentException.ThrowIfNullOrEmpty(targetContextID);
 		ArgumentException.ThrowIfNullOrEmpty(targetClassIDs);
 
-		if (access < EAccess.Master) {
+		if (access < EBotUserAccess.Master) {
 			return null;
 		}
 
@@ -440,7 +441,7 @@ internal static class Commands {
 		return bot.Commands.FormatBotResponse(result);
 	}
 
-	private static async Task<string?> ResponseUnstackItem(EAccess access, string botNames, string appID, string contextID, string itemIDs, ulong steamID = 0) {
+	private static async Task<string?> ResponseUnstackItem(EBotUserAccess access, string botNames, string appID, string contextID, string itemIDs, ulong steamID = 0) {
 		ArgumentException.ThrowIfNullOrEmpty(botNames);
 		ArgumentException.ThrowIfNullOrEmpty(appID);
 		ArgumentException.ThrowIfNullOrEmpty(contextID);
@@ -453,7 +454,7 @@ internal static class Commands {
 		HashSet<Bot>? bots = Bot.GetBots(botNames);
 
 		if ((bots == null) || (bots.Count == 0)) {
-			return access >= EAccess.Master ? Interaction.Commands.FormatStaticResponse(string.Format(CultureInfo.CurrentCulture, Strings.BotNotFound, botNames)) : null;
+			return access >= EBotUserAccess.Master ? Interaction.Commands.FormatStaticResponse(string.Format(CultureInfo.CurrentCulture, Strings.BotNotFound, botNames)) : null;
 		}
 
 		IList<string?> results = await Utilities.InParallel(bots.Select(bot => Task.Run(() => ResponseUnstackItem(Interaction.Commands.GetProxyAccess(bot, access, steamID), bot, appID, contextID, itemIDs)))).ConfigureAwait(false);
@@ -463,12 +464,12 @@ internal static class Commands {
 		return responses.Count > 0 ? string.Join(Environment.NewLine, responses) : null;
 	}
 
-	private static async Task<string?> ResponseUnstackItemByAssetName(EAccess access, Bot bot, string targetAppID, string targetContextID, string targetAssetNames) {
+	private static async Task<string?> ResponseUnstackItemByAssetName(EBotUserAccess access, Bot bot, string targetAppID, string targetContextID, string targetAssetNames) {
 		ArgumentException.ThrowIfNullOrEmpty(targetAppID);
 		ArgumentException.ThrowIfNullOrEmpty(targetContextID);
 		ArgumentException.ThrowIfNullOrEmpty(targetAssetNames);
 
-		if (access < EAccess.Master) {
+		if (access < EBotUserAccess.Master) {
 			return null;
 		}
 
@@ -495,7 +496,7 @@ internal static class Commands {
 		return bot.Commands.FormatBotResponse(result);
 	}
 
-	private static async Task<string?> ResponseUnstackItemByAssetName(EAccess access, string botNames, string appID, string contextID, string assetNames, ulong steamID = 0) {
+	private static async Task<string?> ResponseUnstackItemByAssetName(EBotUserAccess access, string botNames, string appID, string contextID, string assetNames, ulong steamID = 0) {
 		ArgumentException.ThrowIfNullOrEmpty(botNames);
 		ArgumentException.ThrowIfNullOrEmpty(appID);
 		ArgumentException.ThrowIfNullOrEmpty(contextID);
@@ -508,7 +509,7 @@ internal static class Commands {
 		HashSet<Bot>? bots = Bot.GetBots(botNames);
 
 		if ((bots == null) || (bots.Count == 0)) {
-			return access >= EAccess.Master ? Interaction.Commands.FormatStaticResponse(string.Format(CultureInfo.CurrentCulture, Strings.BotNotFound, botNames)) : null;
+			return access >= EBotUserAccess.Master ? Interaction.Commands.FormatStaticResponse(string.Format(CultureInfo.CurrentCulture, Strings.BotNotFound, botNames)) : null;
 		}
 
 		IList<string?> results = await Utilities.InParallel(bots.Select(bot => Task.Run(() => ResponseUnstackItemByAssetName(Interaction.Commands.GetProxyAccess(bot, access, steamID), bot, appID, contextID, assetNames)))).ConfigureAwait(false);
@@ -518,13 +519,13 @@ internal static class Commands {
 		return responses.Count > 0 ? string.Join(Environment.NewLine, responses) : null;
 	}
 
-	private static string? ResponseStackStatus(EAccess access, Bot bot) {
+	private static string? ResponseStackStatus(EBotUserAccess access, Bot bot) {
 		if (!Enum.IsDefined(access)) {
-			throw new InvalidEnumArgumentException(nameof(access), (int) access, typeof(EAccess));
+			throw new InvalidEnumArgumentException(nameof(access), (int) access, typeof(EBotUserAccess));
 		}
 
-		if (access < EAccess.FamilySharing) {
-			return access > EAccess.None ? bot.Commands.FormatBotResponse(Strings.ErrorAccessDenied) : null;
+		if (access < EBotUserAccess.FamilySharing) {
+			return access > EBotUserAccess.None ? bot.Commands.FormatBotResponse(Strings.ErrorAccessDenied) : null;
 		}
 
 		if (!bot.IsConnectedAndLoggedOn) {
@@ -534,9 +535,9 @@ internal static class Commands {
 		return bot.Commands.FormatBotResponse(StackHandler.GetStatusTable());
 	}
 
-	private static string? ResponseVersion(EAccess access) {
-		if (access < EAccess.FamilySharing) {
-			return access > EAccess.None ? Interaction.Commands.FormatStaticResponse(Strings.ErrorAccessDenied) : null;
+	private static string? ResponseVersion(EBotUserAccess access) {
+		if (access < EBotUserAccess.FamilySharing) {
+			return access > EBotUserAccess.None ? Interaction.Commands.FormatStaticResponse(Strings.ErrorAccessDenied) : null;
 		}
 
 		return Interaction.Commands.FormatStaticResponse(string.Format(CultureInfo.CurrentCulture, Strings.BotVersion, nameof(ItemStackerPlugin), typeof(ItemStackerPlugin).Assembly.GetName().Version));
