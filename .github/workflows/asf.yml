@@ -25,7 +25,7 @@ jobs:
       env:
         repository: JustArchiNET/ArchiSteamFarm
         token: ${{ secrets.GITHUB_TOKEN }}
-        type: stable
+        type: nodraft
 
     - name: Update ASF reference if needed
       env:
